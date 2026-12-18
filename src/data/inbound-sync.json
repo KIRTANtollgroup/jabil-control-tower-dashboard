@@ -1,0 +1,140 @@
+{
+  "section": "inbound",
+  "filename": "Inbound_Tracker.xlsx",
+  "sheetName": "Dashboard",
+  "updatedAt": "2026-12-17T04:16:19.366Z",
+  "rows": [
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "Live dashboard linked to Inbound Tracker DEC rows 5–1000; linked reports recalculate automatically.",
+      "__EMPTY": "",
+      "__EMPTY_1": "",
+      "__EMPTY_2": "",
+      "__EMPTY_3": "",
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "TOTAL SHIPMENTS",
+      "__EMPTY": "",
+      "__EMPTY_1": "ACTIVE SHIPMENTS",
+      "__EMPTY_2": "",
+      "__EMPTY_3": "OVERDUE SHIPMENTS",
+      "__EMPTY_4": "",
+      "__EMPTY_5": "CLOSED SHIPMENTS",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "TOTAL SPQ",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": 735,
+      "__EMPTY": "",
+      "__EMPTY_1": 72,
+      "__EMPTY_2": "",
+      "__EMPTY_3": "",
+      "__EMPTY_4": "",
+      "__EMPTY_5": 663,
+      "__EMPTY_6": "",
+      "__EMPTY_7": 10384.300000000001,
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "SHIPMENT STATUS",
+      "__EMPTY": "COUNT",
+      "__EMPTY_1": "",
+      "__EMPTY_2": "REMARK",
+      "__EMPTY_3": "TOTAL SPQ",
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "OPEN",
+      "__EMPTY": 71,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "CLOSED",
+      "__EMPTY_3": 0,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "IN PROGRESS",
+      "__EMPTY": 0,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "PENDING OSD",
+      "__EMPTY_3": 0,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "PENDING",
+      "__EMPTY": 0,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "PENDING PUTAWAY",
+      "__EMPTY_3": 0,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "ON HOLD",
+      "__EMPTY": 0,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "PROBLEM LOT",
+      "__EMPTY_3": 0,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "CLOSED",
+      "__EMPTY": 663,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "(blank)",
+      "__EMPTY_3": 0,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "(blank)",
+      "__EMPTY": 1,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "PENDING SORTING",
+      "__EMPTY_3": 777.3,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    },
+    {
+      "JABIL INBOUND SHIPMENT OVERVIEW": "Grand Total",
+      "__EMPTY": 735,
+      "__EMPTY_1": "",
+      "__EMPTY_2": "Grand Total",
+      "__EMPTY_3": 777.3,
+      "__EMPTY_4": "",
+      "__EMPTY_5": "",
+      "__EMPTY_6": "",
+      "__EMPTY_7": "",
+      "__EMPTY_8": ""
+    }
+  ]
+}

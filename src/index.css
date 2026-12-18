@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background: #060d1f;
+  color: #e2e8f0;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* tabular numbers everywhere it matters */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* thin custom scrollbars */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(56, 120, 180, 0.45);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: rgba(6, 13, 31, 0.4);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-sky-300/10 bg-gradient-to-b from-navy-700/60 to-navy-800/80 shadow-card backdrop-blur;
+  }
+  .card-cyan {
+    @apply rounded-2xl border border-cyan-400/25 bg-gradient-to-br from-cyan-500/15 via-navy-800/90 to-navy-850 shadow-glowCyan;
+  }
+  .card-emerald {
+    @apply rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/15 via-navy-800/90 to-navy-850 shadow-glowEmerald;
+  }
+  .card-amber {
+    @apply rounded-2xl border border-amber-400/25 bg-gradient-to-br from-amber-500/15 via-navy-800/90 to-navy-850 shadow-glowAmber;
+  }
+  .card-violet {
+    @apply rounded-2xl border border-violet-400/25 bg-gradient-to-br from-violet-500/15 via-navy-800/90 to-navy-850 shadow-glowViolet;
+  }
+  .card-red {
+    @apply rounded-2xl border border-red-400/30 bg-gradient-to-br from-red-500/15 via-navy-800/90 to-navy-850 shadow-glowRed;
+  }
+  .input {
+    @apply w-full rounded-lg border border-sky-300/15 bg-navy-900/80 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40;
+  }
+  .select {
+    @apply rounded-lg border border-sky-300/15 bg-navy-900/80 px-2.5 py-2 text-sm text-slate-100 outline-none focus:border-cyan-400/60;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-3.5 py-2 text-sm font-semibold text-navy-950 transition hover:bg-cyan-400 disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-lg border border-sky-300/20 bg-navy-700/50 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200;
+  }
+  .th {
+    @apply sticky top-0 z-10 bg-navy-800/95 px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-sky-200/80 backdrop-blur;
+  }
+  .td {
+    @apply px-3 py-2.5 text-[13px] text-slate-200;
+  }
+  .pill {
+    @apply rounded-full border px-3 py-1 text-xs font-semibold transition;
+  }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.live-dot {
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes flowDash {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.2s linear infinite;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(56, 130, 200, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 130, 200, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
