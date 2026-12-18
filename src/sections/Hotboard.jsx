@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Search, X, Download, FileSpreadsheet, AlertTriangle, Circle, CheckCircle, Filter, RefreshCw } from 'lucide-react';
 import { GlowCard, StatusBadge, SectionHeader, EmptyState } from '../components/ui.jsx';
-import { fmtDate, fmtDateTime, clean, num, parseHotboardRows, normaliseHotboardStatus } from '../lib/excel.js';
+import { fmtDate, fmtDateTime, clean, num, parseHotboardRows, normaliseHotboardStatus, loadSheetFromUrl } from '../lib/excel.js';
 import * as XLSX from 'xlsx';
 
 export const HOTBOARD_COLUMNS = [
@@ -49,30 +49,7 @@ export default function Hotboard({ hotboard, setHotboard, onExport, onReload }) 
 
     const refresh = async () => {
       try {
-        const res = await fetch('/data/hotboard.xlsx');
-        if (!res.ok) throw new Error('Failed to fetch');
-        const buf = await res.arrayBuffer();
-        const { default: XLSX } = await import('xlsx');
-        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-        const sheetName = wb.SheetNames.includes('DEC') ? 'DEC' : wb.SheetNames[0];
-        const ws = wb.Sheets[sheetName];
-        const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-
-        // Find header row
-        let headerRowIdx = 0;
-        for (let i = 0; i < Math.min(12, raw.length); i++) {
-          const row = raw[i] || [];
-          const nonEmpty = row.filter((c) => c !== '' && c != null).length;
-          if (nonEmpty >= 3) { headerRowIdx = i; break; }
-        }
-        const headers = (raw[headerRowIdx] || []).map(clean);
-        const rows = raw.slice(headerRowIdx + 1)
-          .filter((r) => r.some((c) => c !== '' && c != null))
-          .map((r) => {
-            const o = {};
-            headers.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ''; });
-            return o;
-          });
+        const { sheet, rows } = await loadSheetFromUrl('/data/hotboard.xlsx', 'DEC');
 
         // Parse and update if changed
         const parsed = parseHotboardRows(rows);
@@ -141,30 +118,7 @@ export default function Hotboard({ hotboard, setHotboard, onExport, onReload }) 
 
   const handleManualReload = async () => {
     try {
-      const res = await fetch('/data/hotboard.xlsx');
-      if (!res.ok) throw new Error('Failed to fetch');
-      const buf = await res.arrayBuffer();
-      const { default: XLSX } = await import('xlsx');
-      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-      const sheetName = wb.SheetNames.includes('DEC') ? 'DEC' : wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-
-      let headerRowIdx = 0;
-      for (let i = 0; i < Math.min(12, raw.length); i++) {
-        const row = raw[i] || [];
-        const nonEmpty = row.filter((c) => c !== '' && c != null).length;
-        if (nonEmpty >= 3) { headerRowIdx = i; break; }
-      }
-      const headers = (raw[headerRowIdx] || []).map(clean);
-      const rows = raw.slice(headerRowIdx + 1)
-        .filter((r) => r.some((c) => c !== '' && c != null))
-        .map((r) => {
-          const o = {};
-          headers.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ''; });
-          return o;
-        });
-
+      const { sheet, rows } = await loadSheetFromUrl('/data/hotboard.xlsx', 'DEC');
       const parsed = parseHotboardRows(rows);
       setHotboard(parsed);
       setLastUpdated(new Date());

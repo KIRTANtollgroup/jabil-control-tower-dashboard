@@ -46,10 +46,8 @@ export const daysDiff = (v) => {
 };
 
 /* ---------- SheetJS read ---------- */
-export const readWorkbook = async (arrayBuffer) => {
-  const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellNF: true, cellText: false });
-  return workbook;
-};
+export const readWorkbook = (arrayBuffer) =>
+  XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellNF: true, cellText: false });
 
 export const sheetToRows = (workbook, sheetName) => {
   const ws = workbook.Sheets[sheetName];
@@ -57,18 +55,19 @@ export const sheetToRows = (workbook, sheetName) => {
   const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
   if (!raw.length) return { headers: [], rows: [] };
 
-  // Header detection: find first row that looks like headers
+  // Header detection: pick the row with the MOST non-empty cells in first 12 rows.
+  // Real headers have many columns filled; banner/title rows have few.
   let headerRowIdx = 0;
-  if (raw.length > 0) {
-    headerRowIdx = 0;
-    // if the provided sheet has blank rows above headers, scan first 12 rows
-    const scanLimit = Math.min(12, raw.length);
-    for (let i = 0; i < scanLimit; i++) {
-      const row = raw[i] || [];
-      const nonEmpty = row.filter((c) => !isBlank(c)).length;
-      if (nonEmpty >= 3) { headerRowIdx = i; break; }
-    }
+  let maxNonEmpty = 0;
+  const scanLimit = Math.min(12, raw.length);
+  for (let i = 0; i < scanLimit; i++) {
+    const row = raw[i] || [];
+    const nonEmpty = row.filter((c) => !isBlank(c)).length;
+    if (nonEmpty > maxNonEmpty) { maxNonEmpty = nonEmpty; headerRowIdx = i; }
   }
+  // Fallback: if no row has ≥3 non-empty, default to row 0
+  if (maxNonEmpty < 3) headerRowIdx = 0;
+
   const headers = (raw[headerRowIdx] || []).map(clean);
   const rows = [];
   for (let r = headerRowIdx + 1; r < raw.length; r++) {
@@ -99,12 +98,13 @@ export const readSheetFromFile = (file) =>
     reader.readAsArrayBuffer(file);
   });
 
-export const loadSheetFromUrl = async (url) => {
+export const loadSheetFromUrl = async (url, preferredSheet) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
   const buf = await res.arrayBuffer();
   const wb = readWorkbook(buf);
-  const sheet = wb.SheetNames.includes('in') ? 'in' : wb.SheetNames[0];
+  const sheet = (preferredSheet && wb.SheetNames.includes(preferredSheet)) ? preferredSheet
+    : wb.SheetNames.includes('in') ? 'in' : wb.SheetNames[0];
   const { headers, rows } = sheetToRows(wb, sheet);
   return { sheet, headers, rows };
 };

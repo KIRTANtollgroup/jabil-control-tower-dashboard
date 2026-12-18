@@ -1,0 +1,316 @@
+{
+  "name": "Jabil-Tracker-Sync-to-GitHub",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "sharepointSiteUrl": {
+          "type": "String",
+          "defaultValue": "https://yourtenant.sharepoint.com/sites/YourSite"
+        },
+        "sharepointLibrary": {
+          "type": "String",
+          "defaultValue": "Documents"
+        },
+        "githubRepo": {
+          "type": "String",
+          "defaultValue": "your-org/jabil-tracker-sync"
+        },
+        "githubBranch": {
+          "type": "String",
+          "defaultValue": "main"
+        },
+        "githubToken": {
+          "type": "SecureString",
+          "defaultValue": ""
+        }
+      },
+      "triggers": {
+        "When_a_file_is_modified": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "OnFileModified",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('sharepointSiteUrl')",
+              "listName": "@parameters('sharepointLibrary')",
+              "folderId": ""
+            },
+            "recurrence": {
+              "frequency": "Minute",
+              "interval": 5
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "1"
+          }
+        }
+      },
+      "actions": {
+        "Filter_Tracker_Files": {
+          "type": "If",
+          "expression": {
+            "or": [
+              {
+                "equals": [
+                  "@triggerOutputs()?['body/{Name}']",
+                  "Inbound_Tracker.xlsx"
+                ]
+              },
+              {
+                "equals": [
+                  "@triggerOutputs()?['body/{Name}']",
+                  "Hotboard_Tracker.xlsx"
+                ]
+              },
+              {
+                "equals": [
+                  "@triggerOutputs()?['body/{Name}']",
+                  "Outbound_Tracker.xlsx"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Get_File_Content": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetFileContent",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('sharepointSiteUrl')",
+                  "listName": "@parameters('sharepointLibrary')",
+                  "id": "@triggerOutputs()?['body/{Identifier}']"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "2"
+              }
+            },
+            "Switch_Tracker_Type": {
+              "type": "Switch",
+              "expression": "@triggerOutputs()?['body/{Name}']",
+              "cases": {
+                "Case_Inbound": {
+                  "actions": {
+                    "Convert_Inbound_To_JSON": {
+                      "type": "Http",
+                      "inputs": {
+                        "method": "POST",
+                        "uri": "https://your-function-app.azurewebsites.net/api/convert-inbound",
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "fileContent": "@{base64(body('Get_File_Content')?['$content'])}",
+                          "fileName": "@{triggerOutputs()?['body/{Name}']}"
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "3"
+                      }
+                    },
+                    "Update_Inbound_Sync_JSON": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_github",
+                          "operationId": "CreateOrUpdateFile",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_github"
+                        },
+                        "parameters": {
+                          "repositoryName": "@parameters('githubRepo')",
+                          "branch": "@parameters('githubBranch')",
+                          "filePath": "inbound-sync.json",
+                          "message": "Auto-sync: Inbound_Tracker.xlsx @{utcNow()}",
+                          "content": "@{body('Convert_Inbound_To_JSON')}",
+                          "committer": {
+                            "name": "Power Automate",
+                            "email": "power-automate@jabil.com"
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Convert_Inbound_To_JSON": ["Succeeded"]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "4"
+                      }
+                    }
+                  }
+                },
+                "Case_Hotboard": {
+                  "actions": {
+                    "Convert_Hotboard_To_JSON": {
+                      "type": "Http",
+                      "inputs": {
+                        "method": "POST",
+                        "uri": "https://your-function-app.azurewebsites.net/api/convert-hotboard",
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "fileContent": "@{base64(body('Get_File_Content')?['$content'])}",
+                          "fileName": "@{triggerOutputs()?['body/{Name}']}"
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "5"
+                      }
+                    },
+                    "Update_Hotboard_Sync_JSON": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_github",
+                          "operationId": "CreateOrUpdateFile",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_github"
+                        },
+                        "parameters": {
+                          "repositoryName": "@parameters('githubRepo')",
+                          "branch": "@parameters('githubBranch')",
+                          "filePath": "hotboard-sync.json",
+                          "message": "Auto-sync: Hotboard_Tracker.xlsx @{utcNow()}",
+                          "content": "@{body('Convert_Hotboard_To_JSON')}",
+                          "committer": {
+                            "name": "Power Automate",
+                            "email": "power-automate@jabil.com"
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Convert_Hotboard_To_JSON": ["Succeeded"]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "6"
+                      }
+                    }
+                  }
+                },
+                "Case_Outbound": {
+                  "actions": {
+                    "Convert_Outbound_To_JSON": {
+                      "type": "Http",
+                      "inputs": {
+                        "method": "POST",
+                        "uri": "https://your-function-app.azurewebsites.net/api/convert-outbound",
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "fileContent": "@{base64(body('Get_File_Content')?['$content'])}",
+                          "fileName": "@{triggerOutputs()?['body/{Name}']}"
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "7"
+                      }
+                    },
+                    "Update_Outbound_Sync_JSON": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_github",
+                          "operationId": "CreateOrUpdateFile",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_github"
+                        },
+                        "parameters": {
+                          "repositoryName": "@parameters('githubRepo')",
+                          "branch": "@parameters('githubBranch')",
+                          "filePath": "outbound-sync.json",
+                          "message": "Auto-sync: Outbound_Tracker.xlsx @{utcNow()}",
+                          "content": "@{body('Convert_Outbound_To_JSON')}",
+                          "committer": {
+                            "name": "Power Automate",
+                            "email": "power-automate@jabil.com"
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Convert_Outbound_To_JSON": ["Succeeded"]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "8"
+                      }
+                    }
+                  }
+                }
+              },
+              "defaultCase": {
+                "actions": {
+                  "Terminate_Unknown_File": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "status": "Succeeded",
+                      "error": {
+                        "code": "NotATrackerFile",
+                        "message": "File @{triggerOutputs()?['body/{Name}']} is not a tracker file"
+                      }
+                    },
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "9"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Get_File_Content": ["Succeeded"]
+              },
+              "metadata": {
+                "operationMetadataId": "10"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Terminate_Not_Tracker": {
+                "type": "Terminate",
+                "inputs": {
+                  "status": "Succeeded",
+                  "error": {
+                    "code": "NotATrackerFile",
+                    "message": "File @{triggerOutputs()?['body/{Name}']} is not a tracker file"
+                  }
+                },
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "11"
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "12"
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "connections": {
+      "shared_sharepointonline": {
+        "connectionId": "/providers/Microsoft.PowerApps/connections/shared_sharepointonline",
+        "connectionName": "shared_sharepointonline",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+      },
+      "shared_github": {
+        "connectionId": "/providers/Microsoft.PowerApps/connections/shared_github",
+        "connectionName": "shared_github",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_github"
+      }
+    }
+  }
+}

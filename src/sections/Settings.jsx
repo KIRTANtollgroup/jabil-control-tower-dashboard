@@ -48,27 +48,11 @@ export default function Settings({ onRestore, onDirectChange }) {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const { default: XLSX } = await import('xlsx');
+      const { readWorkbook, sheetToRows } = await import('../lib/excel.js');
       const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+      const wb = readWorkbook(buf);
       const sheetName = wb.SheetNames.includes('DEC') ? 'DEC' : wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-
-      let headerRowIdx = 0;
-      for (let i = 0; i < Math.min(12, raw.length); i++) {
-        const row = raw[i] || [];
-        const nonEmpty = row.filter((c) => c !== '' && c != null).length;
-        if (nonEmpty >= 3) { headerRowIdx = i; break; }
-      }
-      const headers = raw[headerRowIdx].map((h) => String(h || '').trim());
-      const rows = raw.slice(headerRowIdx + 1)
-        .filter((r) => r.some((c) => c !== '' && c != null))
-        .map((r) => {
-          const o = {};
-          headers.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ''; });
-          return o;
-        });
+      const { headers, rows } = sheetToRows(wb, sheetName);
 
       const parsed = parseHotboardRows(rows);
       localStorage.setItem(`${STORAGE_PREFIX}:hotboard`, JSON.stringify(parsed));
@@ -112,19 +96,10 @@ export default function Settings({ onRestore, onDirectChange }) {
         return;
       }
       const doParse = async (buf, section) => {
-        const { default: XLSX } = await import('xlsx');
-        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+        const { readWorkbook, sheetToRows } = await import('../lib/excel.js');
+        const wb = readWorkbook(buf);
         const sheet = wb.SheetNames.includes('in') ? 'in' : (wb.SheetNames.includes('DEC') ? 'DEC' : wb.SheetNames[0]);
-        const ws = wb.Sheets[sheet];
-        const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-        let hi = 0;
-        for (let i = 0; i < Math.min(12, raw.length); i++) {
-          if ((raw[i] || []).filter((c) => c !== '' && c != null).length >= 3) { hi = i; break; }
-        }
-        const headers = raw[hi].map((h) => String(h || '').trim());
-        const rows = raw.slice(hi + 1).filter((r) => r.some((c) => c !== '' && c != null)).map((r) => {
-          const o = {}; headers.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ''; }); return o;
-        });
+        const { headers, rows } = sheetToRows(wb, sheet);
         const parsed = section === 'hotboard' ? parseHotboardRows(rows) : parseRows(rows, section);
         saveStore(section, parsed);
         return parsed.length;
